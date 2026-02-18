@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: mariadb:10.6
+    container_name: mariadb
+    restart: always
+    environment:
+      MYSQL_DATABASE: componentes_pc
+      MYSQL_USER: userpc
+      MYSQL_PASSWORD: userpc123
+      MYSQL_ROOT_PASSWORD: root123
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - red_interna
+
+  web:
+    build: ./docker/web
+    container_name: php-web
+    ports:
+      - "80:80"
+    volumes:
+      - ./src:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_NAME: componentes_pc
+      DB_USER: userpc
+      DB_PASS: userpc123
+    depends_on:
+      - db
+    networks:
+      - red_interna
+
+volumes:
+  db_data:
+
+networks:
+  red_interna:
